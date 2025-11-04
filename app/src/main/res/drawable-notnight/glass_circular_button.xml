@@ -10,7 +10,7 @@
         </shape>
     </item>
     
-    <!-- Border/stroke for glass effect -->
+    <!-- Border -->
     <item>
         <shape android:shape="oval">
             <stroke

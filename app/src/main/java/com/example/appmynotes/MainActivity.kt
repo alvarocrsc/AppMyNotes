@@ -1,5 +1,6 @@
 package com.example.appmynotes
 
+import android.content.Intent
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
@@ -17,6 +18,14 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.notes_main_screen)
+        
+        // Set up new note button click listener
+        findViewById<androidx.constraintlayout.widget.ConstraintLayout>(R.id.new_note)?.setOnClickListener {
+            val intent = Intent(this, NoteEditorActivity::class.java)
+            startActivity(intent)
+            // Apply slide animation from right to left
+            overridePendingTransition(R.anim.slide_in_right, R.anim.slide_out_left)
+        }
     }
 }
 

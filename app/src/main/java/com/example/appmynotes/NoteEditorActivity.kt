@@ -1,0 +1,220 @@
+package com.example.appmynotes
+
+import android.content.Context
+import android.os.Bundle
+import android.view.View
+import android.view.inputmethod.InputMethodManager
+import android.widget.EditText
+import android.widget.Toast
+import androidx.activity.ComponentActivity
+import androidx.constraintlayout.widget.ConstraintLayout
+import androidx.lifecycle.lifecycleScope
+import com.example.appmynotes.data.NotesRepository
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+
+class NoteEditorActivity : ComponentActivity() {
+    
+    // Firebase repository instance
+    private val notesRepository = NotesRepository()
+    
+    // Current note ID (null for new notes)
+    private var currentNoteId: String? = null
+    
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        setContentView(R.layout.note_editor_screen)
+        
+        val okayButton = findViewById<ConstraintLayout>(R.id.okay_button)
+        val actionButtonsContainer = findViewById<ConstraintLayout>(R.id.action_buttons_container)
+        val titleInput = findViewById<EditText>(R.id.note_title_input)
+        val contentInput = findViewById<EditText>(R.id.note_content_input)
+        
+        // Check if we're editing an existing note
+        currentNoteId = intent.getStringExtra("NOTE_ID")
+        if (currentNoteId != null) {
+            loadNote(currentNoteId!!, titleInput, contentInput)
+        }
+        
+        // Set up back button click listener
+        findViewById<ConstraintLayout>(R.id.back_button)?.setOnClickListener {
+            saveNoteIfNotEmpty(titleInput, contentInput)
+            finish()
+            // Apply reverse animation when going back
+            overridePendingTransition(R.anim.slide_in_left, R.anim.slide_out_right)
+        }
+        
+        // Show okay button when title input gains focus
+        titleInput?.setOnFocusChangeListener { _, hasFocus ->
+            if (hasFocus) {
+                showOkayButton(okayButton, actionButtonsContainer)
+            }
+        }
+        
+        // Show okay button when content input gains focus
+        contentInput?.setOnFocusChangeListener { _, hasFocus ->
+            if (hasFocus) {
+                showOkayButton(okayButton, actionButtonsContainer)
+            }
+        }
+        
+        // Hide keyboard and okay button when okay button is clicked
+        okayButton?.setOnClickListener {
+            hideKeyboard()
+            hideOkayButton(okayButton, actionButtonsContainer)
+            titleInput?.clearFocus()
+            contentInput?.clearFocus()
+            // Auto-save when user clicks done (with feedback)
+            saveNoteWithFeedback(titleInput, contentInput)
+        }
+    }
+    
+    /**
+     * Load an existing note from Firebase
+     */
+    private fun loadNote(noteId: String, titleInput: EditText?, contentInput: EditText?) {
+        lifecycleScope.launch {
+            try {
+                val note = notesRepository.getNoteById(noteId)
+                note?.let {
+                    titleInput?.setText(it.title)
+                    contentInput?.setText(it.content)
+                }
+            } catch (e: Exception) {
+                Toast.makeText(this@NoteEditorActivity, "Error loading note", Toast.LENGTH_SHORT).show()
+            }
+        }
+    }
+    
+    /**
+     * Save note to Firebase if it's not empty
+     * Uses a job to track the save operation
+     */
+    private fun saveNoteIfNotEmpty(titleInput: EditText?, contentInput: EditText?) {
+        val title = titleInput?.text?.toString()?.trim() ?: ""
+        val content = contentInput?.text?.toString()?.trim() ?: ""
+        
+        // Don't save empty notes
+        if (title.isEmpty() && content.isEmpty()) {
+            return
+        }
+        
+        // Use application scope so it doesn't get cancelled when activity closes
+        CoroutineScope(Dispatchers.IO).launch {
+            try {
+                if (currentNoteId == null) {
+                    // Create new note
+                    val newNoteId = notesRepository.createNote(title, content)
+                    currentNoteId = newNoteId
+                } else {
+                    // Update existing note
+                    notesRepository.updateNote(currentNoteId!!, title, content)
+                }
+            } catch (e: Exception) {
+                // Log error but don't show toast since activity might be closing
+                e.printStackTrace()
+            }
+        }
+    }
+    
+    /**
+     * Save note with user feedback (for manual saves)
+     */
+    private fun saveNoteWithFeedback(titleInput: EditText?, contentInput: EditText?) {
+        val title = titleInput?.text?.toString()?.trim() ?: ""
+        val content = contentInput?.text?.toString()?.trim() ?: ""
+        
+        // Don't save empty notes
+        if (title.isEmpty() && content.isEmpty()) {
+            Toast.makeText(this, "Note is empty", Toast.LENGTH_SHORT).show()
+            return
+        }
+        
+        // Save in background and show feedback
+        lifecycleScope.launch {
+            try {
+                if (currentNoteId == null) {
+                    // Create new note
+                    val newNoteId = notesRepository.createNote(title, content)
+                    currentNoteId = newNoteId
+                    Toast.makeText(this@NoteEditorActivity, "Note saved!", Toast.LENGTH_SHORT).show()
+                } else {
+                    // Update existing note
+                    notesRepository.updateNote(currentNoteId!!, title, content)
+                    Toast.makeText(this@NoteEditorActivity, "Note updated!", Toast.LENGTH_SHORT).show()
+                }
+            } catch (e: Exception) {
+                Toast.makeText(this@NoteEditorActivity, "Error saving note: ${e.message}", Toast.LENGTH_SHORT).show()
+            }
+        }
+    }
+    
+    private fun showOkayButton(okayButton: ConstraintLayout?, actionButtonsContainer: ConstraintLayout?) {
+        okayButton?.let { btn ->
+            actionButtonsContainer?.let { container ->
+                // Make okay button visible and fade in
+                btn.visibility = View.VISIBLE
+                btn.alpha = 0f
+                btn.animate()
+                    .alpha(1f)
+                    .setDuration(200)
+                    .start()
+                
+                // Slide action buttons container to the left
+                container.animate()
+                    .translationX(-55f * resources.displayMetrics.density) // 45dp button + 10dp margin
+                    .setDuration(200)
+                    .start()
+            }
+        }
+    }
+    
+    private fun hideOkayButton(okayButton: ConstraintLayout?, actionButtonsContainer: ConstraintLayout?) {
+        okayButton?.let { btn ->
+            actionButtonsContainer?.let { container ->
+                // Fade out okay button
+                btn.animate()
+                    .alpha(0f)
+                    .setDuration(200)
+                    .withEndAction {
+                        btn.visibility = View.INVISIBLE
+                    }
+                    .start()
+                
+                // Slide action buttons container back to original position
+                container.animate()
+                    .translationX(0f)
+                    .setDuration(200)
+                    .start()
+            }
+        }
+    }
+    
+    private fun hideKeyboard() {
+        val imm = getSystemService(Context.INPUT_METHOD_SERVICE) as InputMethodManager
+        currentFocus?.let {
+            imm.hideSoftInputFromWindow(it.windowToken, 0)
+        }
+    }
+    
+    @Deprecated("Deprecated in Java")
+    override fun onBackPressed() {
+        saveNoteIfNotEmpty(
+            findViewById(R.id.note_title_input),
+            findViewById(R.id.note_content_input)
+        )
+        super.onBackPressed()
+        // Apply reverse animation when using system back button
+        overridePendingTransition(R.anim.slide_in_left, R.anim.slide_out_right)
+    }
+    
+    override fun onPause() {
+        super.onPause()
+        // Auto-save when app goes to background
+        saveNoteIfNotEmpty(
+            findViewById(R.id.note_title_input),
+            findViewById(R.id.note_content_input)
+        )
+    }
+}
