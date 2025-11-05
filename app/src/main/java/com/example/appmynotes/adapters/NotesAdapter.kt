@@ -1,9 +1,11 @@
 package com.example.appmynotes.adapters
 
 import android.util.Log
+import android.view.Gravity
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import android.widget.PopupWindow
 import android.widget.TextView
 import androidx.recyclerview.widget.RecyclerView
 import com.example.appmynotes.R
@@ -17,7 +19,8 @@ import java.util.Locale
  */
 class NotesAdapter(
     private var notes: List<Note> = emptyList(),
-    private val onNoteClick: (Note) -> Unit
+    private val onNoteClick: (Note) -> Unit,
+    private val onNoteLongClick: ((Note, View) -> Unit)? = null
 ) : RecyclerView.Adapter<NotesAdapter.NoteViewHolder>() {
 
     companion object {
@@ -60,6 +63,12 @@ class NotesAdapter(
         // Set click listener
         holder.itemView.setOnClickListener {
             onNoteClick(note)
+        }
+        
+        // Set long click listener to show options menu
+        holder.itemView.setOnLongClickListener { view ->
+            showOptionsMenu(view, note)
+            true
         }
     }
 
@@ -104,5 +113,64 @@ class NotesAdapter(
                 dateFormat.format(date)
             }
         }
+    }
+    
+    /**
+     * Show options menu popup when note is long-pressed
+     */
+    private fun showOptionsMenu(anchorView: View, note: Note) {
+        Log.d(TAG, "showOptionsMenu: Showing options for note ${note.id}")
+        
+        // Inflate the popup layout
+        val inflater = LayoutInflater.from(anchorView.context)
+        val popupView = inflater.inflate(R.layout.option_card_item, null)
+        
+        // Create the PopupWindow
+        val popupWindow = PopupWindow(
+            popupView,
+            ViewGroup.LayoutParams.WRAP_CONTENT,
+            ViewGroup.LayoutParams.WRAP_CONTENT,
+            true // Make it focusable so it can be dismissed
+        )
+        
+        // Set up click listeners for each option
+        popupView.findViewById<View>(R.id.upload_icon)?.setOnClickListener {
+            Log.d(TAG, "Share clicked for note ${note.id}")
+            // TODO: Implement share functionality
+            popupWindow.dismiss()
+        }
+        
+        popupView.findViewById<View>(R.id.folder_icon)?.setOnClickListener {
+            Log.d(TAG, "Move clicked for note ${note.id}")
+            // TODO: Implement move functionality
+            popupWindow.dismiss()
+        }
+        
+        popupView.findViewById<View>(R.id.delete_icon)?.setOnClickListener {
+            Log.d(TAG, "Delete clicked for note ${note.id}")
+            // TODO: Implement delete functionality
+            popupWindow.dismiss()
+        }
+        
+        popupView.findViewById<View>(R.id.pin_icon)?.setOnClickListener {
+            Log.d(TAG, "Pin clicked for note ${note.id}")
+            // TODO: Implement pin functionality
+            popupWindow.dismiss()
+        }
+        
+        popupView.findViewById<View>(R.id.lock_icon)?.setOnClickListener {
+            Log.d(TAG, "Lock clicked for note ${note.id}")
+            // TODO: Implement lock functionality
+            popupWindow.dismiss()
+        }
+        
+        popupView.findViewById<View>(R.id.duplicate_icon)?.setOnClickListener {
+            Log.d(TAG, "Duplicate clicked for note ${note.id}")
+            // TODO: Implement duplicate functionality
+            popupWindow.dismiss()
+        }
+        
+        // Show the popup below the note card
+        popupWindow.showAsDropDown(anchorView, 0, 10, Gravity.CENTER)
     }
 }

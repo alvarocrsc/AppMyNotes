@@ -1,0 +1,181 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="wrap_content"
+    android:layout_height="wrap_content"
+    android:layout_margin="8dp"
+    tools:ignore="MissingDefaultResource">
+
+    <!-- Options Menu Container with Glass Effect -->
+    <androidx.constraintlayout.widget.ConstraintLayout
+        android:id="@+id/options_menu_container"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:minWidth="230dp"
+        android:background="@drawable/options_menu_bg"
+        android:paddingStart="40dp"
+        android:paddingEnd="40dp"
+        android:paddingTop="20dp"
+        android:paddingBottom="20dp"
+        app:layout_constraintTop_toTopOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintEnd_toEndOf="parent">
+
+        <!-- Upload Icon -->
+        <ImageView
+            android:id="@+id/upload_icon"
+            android:layout_width="24dp"
+            android:layout_height="24dp"
+            android:src="@drawable/upload"
+            android:tint="@color/white"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintEnd_toStartOf="@id/folder_icon"
+            app:layout_constraintTop_toTopOf="parent"
+            app:layout_constraintHorizontal_chainStyle="spread_inside" />
+
+        <!-- Share Label -->
+        <TextView
+            android:id="@+id/share_label"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Share"
+            android:textColor="@color/white"
+            android:textSize="10sp"
+            android:fontFamily="@font/sfprotext_regular"
+            android:layout_marginTop="3dp"
+            app:layout_constraintStart_toStartOf="@id/upload_icon"
+            app:layout_constraintEnd_toEndOf="@id/upload_icon"
+            app:layout_constraintTop_toBottomOf="@id/upload_icon" />
+
+        <!-- Folder Icon -->
+        <ImageView
+            android:id="@+id/folder_icon"
+            android:layout_width="24dp"
+            android:layout_height="24dp"
+            android:src="@drawable/folder"
+            android:tint="@color/white"
+            android:layout_marginLeft="50dp"
+            app:layout_constraintStart_toEndOf="@id/upload_icon"
+            app:layout_constraintEnd_toStartOf="@id/delete_icon"
+            app:layout_constraintTop_toTopOf="parent" />
+
+        <!-- Move Label -->
+        <TextView
+            android:id="@+id/move_label"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Move"
+            android:textColor="@color/white"
+            android:textSize="10sp"
+            android:fontFamily="@font/sfprotext_regular"
+            android:layout_marginTop="3dp"
+            app:layout_constraintStart_toStartOf="@id/folder_icon"
+            app:layout_constraintEnd_toEndOf="@id/folder_icon"
+            app:layout_constraintTop_toBottomOf="@id/folder_icon" />
+
+        <!-- Delete/Trash Icon -->
+        <ImageView
+            android:id="@+id/delete_icon"
+            android:layout_width="24dp"
+            android:layout_height="24dp"
+            android:src="@drawable/icons8_basura"
+            android:layout_marginLeft="50dp"
+            app:layout_constraintStart_toEndOf="@id/folder_icon"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintTop_toTopOf="parent" />
+
+        <!-- Delete Label -->
+        <TextView
+            android:id="@+id/delete_label"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Delete"
+            android:textColor="@color/delete"
+            android:textSize="10sp"
+            android:fontFamily="@font/sfprotext_regular"
+            android:layout_marginTop="3dp"
+            app:layout_constraintStart_toStartOf="@id/delete_icon"
+            app:layout_constraintEnd_toEndOf="@id/delete_icon"
+            app:layout_constraintTop_toBottomOf="@id/delete_icon" />
+
+        <View
+            android:id="@+id/horizontal_line"
+            android:layout_width="0dp"
+            android:layout_height="1dp"
+            android:layout_weight="1"
+            android:background="#2ED9D9D9"
+            android:layout_marginTop="15dp"
+            app:layout_constraintTop_toBottomOf="@id/share_label"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintEnd_toEndOf="parent"/>
+
+        <ImageView
+            android:id="@+id/pin_icon"
+            android:layout_width="20dp"
+            android:layout_height="20dp"
+            android:src="@drawable/pin_02"
+            android:layout_marginTop="15dp"
+            app:layout_constraintStart_toStartOf="@id/horizontal_line"
+            app:layout_constraintTop_toBottomOf="@id/horizontal_line" />
+
+        <TextView
+            android:id="@+id/pin_label"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Pin Note"
+            android:textColor="@color/white"
+            android:textSize="14sp"
+            android:fontFamily="@font/sfprotext_regular"
+            android:layout_marginLeft="15dp"
+            app:layout_constraintStart_toEndOf="@id/pin_icon"
+            app:layout_constraintTop_toTopOf="@id/pin_icon"
+            app:layout_constraintBottom_toBottomOf="@id/pin_icon" />
+
+        <ImageView
+            android:id="@+id/lock_icon"
+            android:layout_width="18dp"
+            android:layout_height="18dp"
+            android:src="@drawable/lock"
+            android:layout_marginTop="20dp"
+            app:layout_constraintStart_toStartOf="@id/horizontal_line"
+            app:layout_constraintTop_toBottomOf="@id/pin_icon" />
+
+        <TextView
+            android:id="@+id/lock_label"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Lock Note"
+            android:textColor="@color/white"
+            android:textSize="14sp"
+            android:fontFamily="@font/sfprotext_regular"
+            android:layout_marginLeft="15dp"
+            app:layout_constraintStart_toEndOf="@id/lock_icon"
+            app:layout_constraintTop_toTopOf="@id/lock_icon"
+            app:layout_constraintBottom_toBottomOf="@id/lock_icon" />
+
+        <ImageView
+            android:id="@+id/duplicate_icon"
+            android:layout_width="18dp"
+            android:layout_height="18dp"
+            android:src="@drawable/document_duplicate"
+            android:layout_marginTop="20dp"
+            app:layout_constraintStart_toStartOf="@id/horizontal_line"
+            app:layout_constraintTop_toBottomOf="@id/lock_icon" />
+
+        <TextView
+            android:id="@+id/duplicate_label"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Duplicate Note"
+            android:textColor="@color/white"
+            android:textSize="14sp"
+            android:fontFamily="@font/sfprotext_regular"
+            android:layout_marginLeft="15dp"
+            app:layout_constraintStart_toEndOf="@id/duplicate_icon"
+            app:layout_constraintTop_toTopOf="@id/duplicate_icon"
+            app:layout_constraintBottom_toBottomOf="@id/duplicate_icon" />
+
+    </androidx.constraintlayout.widget.ConstraintLayout>
+
+</androidx.constraintlayout.widget.ConstraintLayout>
