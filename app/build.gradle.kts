@@ -55,6 +55,9 @@ dependencies {
     implementation(libs.androidx.constraintlayout)
     implementation(libs.androidx.cardview)
     
+    // RecyclerView for displaying lists
+    implementation("androidx.recyclerview:recyclerview:1.3.2")
+    
     // Firebase dependencies
     implementation(platform("com.google.firebase:firebase-bom:32.7.0"))
     implementation("com.google.firebase:firebase-firestore-ktx")
