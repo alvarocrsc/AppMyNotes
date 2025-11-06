@@ -7,6 +7,7 @@ import android.util.Patterns
 import android.view.View
 import android.widget.EditText
 import android.widget.ProgressBar
+import android.widget.TextView
 import android.widget.Toast
 import androidx.activity.ComponentActivity
 import androidx.constraintlayout.widget.ConstraintLayout
@@ -127,18 +128,13 @@ class RegisterActivity : ComponentActivity() {
                         ?.addOnCompleteListener { profileTask ->
                             setLoading(false)
                             if (profileTask.isSuccessful) {
-                                Toast.makeText(
-                                    this,
-                                    "Account created successfully!",
-                                    Toast.LENGTH_SHORT
-                                ).show()
+                                showCustomToast("Account created successfully!")
                                 navigateToMain()
                             } else {
-                                Toast.makeText(
-                                    this,
+                                showCustomToast(
                                     "Profile update failed: ${profileTask.exception?.message}",
                                     Toast.LENGTH_LONG
-                                ).show()
+                                )
                             }
                         }
                 } else {
@@ -164,7 +160,7 @@ class RegisterActivity : ComponentActivity() {
                     }
                     
                     Log.e(TAG, "Registration failed: $errorMessage", exception)
-                    Toast.makeText(this, errorMessage, Toast.LENGTH_LONG).show()
+                    showCustomToast(errorMessage, Toast.LENGTH_LONG)
                 }
             }
     }
@@ -180,5 +176,22 @@ class RegisterActivity : ComponentActivity() {
         intent.flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK
         startActivity(intent)
         finish()
+    }
+    
+    /**
+     * Show a custom styled toast message
+     */
+    private fun showCustomToast(message: String, duration: Int = Toast.LENGTH_SHORT) {
+        val inflater = layoutInflater
+        val layout = inflater.inflate(R.layout.custom_toast, null)
+        
+        val textView = layout.findViewById<TextView>(R.id.toast_message)
+        textView.text = message
+        
+        Toast(applicationContext).apply {
+            setDuration(duration)
+            view = layout
+            show()
+        }
     }
 }

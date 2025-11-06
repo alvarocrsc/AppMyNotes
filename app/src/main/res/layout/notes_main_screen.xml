@@ -26,10 +26,9 @@
 
         <ImageView
             android:id="@+id/back_icon"
-            android:layout_width="24dp"
-            android:layout_height="20dp"
-            android:src="@drawable/chevron_left_solid"
-            android:tint="@color/white"
+            android:layout_width="20dp"
+            android:layout_height="24dp"
+            android:src="@drawable/log_out"
             app:layout_constraintTop_toTopOf="parent"
             app:layout_constraintBottom_toBottomOf="parent"
             app:layout_constraintStart_toStartOf="parent"
@@ -60,7 +59,7 @@
                 android:id="@+id/menu_icon"
                 android:layout_width="24dp"
                 android:layout_height="24dp"
-                android:src="@drawable/ellipsis_solid"
+                android:src="@drawable/three_dots"
                 android:tint="@color/white"
                 app:layout_constraintTop_toTopOf="parent"
                 app:layout_constraintBottom_toBottomOf="parent"

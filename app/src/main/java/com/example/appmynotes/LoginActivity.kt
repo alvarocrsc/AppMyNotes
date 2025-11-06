@@ -7,6 +7,7 @@ import android.util.Patterns
 import android.view.View
 import android.widget.EditText
 import android.widget.ProgressBar
+import android.widget.TextView
 import android.widget.Toast
 import androidx.activity.ComponentActivity
 import androidx.constraintlayout.widget.ConstraintLayout
@@ -94,7 +95,7 @@ class LoginActivity : ComponentActivity() {
                 setLoading(false)
                 if (task.isSuccessful) {
                     Log.d(TAG, "Login successful for user: ${auth.currentUser?.email}")
-                    Toast.makeText(this, "Login successful!", Toast.LENGTH_SHORT).show()
+                    showCustomToast("Login successful!")
                     navigateToMain()
                 } else {
                     val exception = task.exception
@@ -120,7 +121,7 @@ class LoginActivity : ComponentActivity() {
                     }
                     
                     Log.e(TAG, "Login failed: $errorMessage", exception)
-                    Toast.makeText(this, errorMessage, Toast.LENGTH_LONG).show()
+                    showCustomToast(errorMessage, Toast.LENGTH_LONG)
                 }
             }
     }
@@ -141,5 +142,22 @@ class LoginActivity : ComponentActivity() {
     private fun navigateToRegister() {
         val intent = Intent(this, RegisterActivity::class.java)
         startActivity(intent)
+    }
+    
+    /**
+     * Show a custom styled toast message
+     */
+    private fun showCustomToast(message: String, duration: Int = Toast.LENGTH_SHORT) {
+        val inflater = layoutInflater
+        val layout = inflater.inflate(R.layout.custom_toast, null)
+        
+        val textView = layout.findViewById<TextView>(R.id.toast_message)
+        textView.text = message
+        
+        Toast(applicationContext).apply {
+            setDuration(duration)
+            view = layout
+            show()
+        }
     }
 }

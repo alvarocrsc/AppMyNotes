@@ -79,7 +79,7 @@
             android:id="@+id/delete_icon"
             android:layout_width="26dp"
             android:layout_height="@dimen/options_icon_size"
-            android:src="@drawable/icons8_basura"
+            android:src="@drawable/trash"
             android:layout_marginLeft="@dimen/options_icon_spacing"
             app:layout_constraintStart_toEndOf="@id/folder_icon"
             app:layout_constraintEnd_toEndOf="parent"
@@ -115,7 +115,7 @@
             android:id="@+id/pin_icon"
             android:layout_width="24dp"
             android:layout_height="24dp"
-            android:src="@drawable/pin_02"
+            android:src="@drawable/pin"
             android:layout_marginTop="15dp"
             app:layout_constraintStart_toStartOf="@id/horizontal_line"
             app:layout_constraintTop_toBottomOf="@id/horizontal_line" />

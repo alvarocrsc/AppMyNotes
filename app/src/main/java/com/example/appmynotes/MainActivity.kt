@@ -93,7 +93,7 @@ class MainActivity : ComponentActivity() {
         
         if (recyclerView == null) {
             Log.e(TAG, "RecyclerView not found in layout!")
-            Toast.makeText(this, "Error: RecyclerView not found", Toast.LENGTH_LONG).show()
+            showCustomToast("Error: RecyclerView not found", Toast.LENGTH_LONG)
         }
     }
     
@@ -158,15 +158,13 @@ class MainActivity : ComponentActivity() {
                 runOnUiThread {
                     notesAdapter.updateNotes(notes)
                     if (notes.isEmpty()) {
-                        Toast.makeText(this@MainActivity, "No notes found. Create one!", 
-                            Toast.LENGTH_SHORT).show()
+                        showCustomToast("No notes found. Create one!")
                     }
                 }
             } catch (e: Exception) {
                 Log.e(TAG, "Error loading notes", e)
                 runOnUiThread {
-                    Toast.makeText(this@MainActivity, "Error loading notes: ${e.message}", 
-                        Toast.LENGTH_LONG).show()
+                    showCustomToast("Error loading notes: ${e.message}", Toast.LENGTH_LONG)
                 }
             }
         }
@@ -188,10 +186,10 @@ class MainActivity : ComponentActivity() {
             try {
                 notesRepository.deleteNote(note.id)
                 Log.d(TAG, "Note ${note.id} deleted successfully")
-                Toast.makeText(this@MainActivity, "Note deleted", Toast.LENGTH_SHORT).show()
+                showCustomToast("Note deleted")
             } catch (e: Exception) {
                 Log.e(TAG, "Error deleting note", e)
-                Toast.makeText(this@MainActivity, "Failed to delete note", Toast.LENGTH_SHORT).show()
+                showCustomToast("Failed to delete note")
             }
         }
     }
@@ -217,13 +215,29 @@ class MainActivity : ComponentActivity() {
     // ========== Authentication ==========
     
     private fun showLogoutDialog() {
-        android.app.AlertDialog.Builder(this).apply {
-            setTitle("Logout")
-            setMessage("Are you sure you want to logout?")
-            setPositiveButton("Logout") { _, _ -> logout() }
-            setNegativeButton("Cancel", null)
-            show()
+        // Inflate custom dialog layout
+        val dialogView = layoutInflater.inflate(R.layout.dialog_logout, null)
+        
+        // Create dialog
+        val dialog = android.app.AlertDialog.Builder(this)
+            .setView(dialogView)
+            .setCancelable(true)
+            .create()
+        
+        // Make dialog background transparent to show custom rounded corners
+        dialog.window?.setBackgroundDrawableResource(android.R.color.transparent)
+        
+        // Set up button click listeners
+        dialogView.findViewById<View>(R.id.cancel_button)?.setOnClickListener {
+            dialog.dismiss()
         }
+        
+        dialogView.findViewById<View>(R.id.signout_button)?.setOnClickListener {
+            dialog.dismiss()
+            logout()
+        }
+        
+        dialog.show()
     }
     
     private fun logout() {
@@ -246,9 +260,12 @@ class MainActivity : ComponentActivity() {
             hideEnlargedPreview()
         }
         
-        // Allow clicks on enlarged preview to dismiss
+        // Open note editor when tapping on the enlarged preview
         findViewById<View>(R.id.enlarged_note_preview)?.setOnClickListener {
-            hideEnlargedPreview()
+            currentlyExpandedNote?.let { note ->
+                openNoteEditor(note)
+                hideEnlargedPreview()
+            }
         }
         
         // Prevent clicks on options menu from dismissing
@@ -269,7 +286,7 @@ class MainActivity : ComponentActivity() {
         }
         
         findViewById<View>(R.id.folder_icon)?.setOnClickListener {
-            Toast.makeText(this, "Move feature coming soon!", Toast.LENGTH_SHORT).show()
+            showCustomToast("Move feature coming soon!")
         }
         
         findViewById<View>(R.id.delete_icon)?.setOnClickListener {
@@ -281,15 +298,15 @@ class MainActivity : ComponentActivity() {
         }
         
         findViewById<View>(R.id.pin_icon)?.setOnClickListener {
-            Toast.makeText(this, "Pin feature coming soon!", Toast.LENGTH_SHORT).show()
+            showCustomToast("Pin feature coming soon!")
         }
         
         findViewById<View>(R.id.lock_icon)?.setOnClickListener {
-            Toast.makeText(this, "Lock feature coming soon!", Toast.LENGTH_SHORT).show()
+            showCustomToast("Lock feature coming soon!")
         }
         
         findViewById<View>(R.id.duplicate_icon)?.setOnClickListener {
-            Toast.makeText(this, "Duplicate feature coming soon!", Toast.LENGTH_SHORT).show()
+            showCustomToast("Duplicate feature coming soon!")
         }
     }
     
@@ -360,6 +377,25 @@ class MainActivity : ComponentActivity() {
                 })
                 start()
             }
+        }
+    }
+    
+    // ========== Custom Toast ==========
+    
+    /**
+     * Show a custom styled toast message
+     */
+    private fun showCustomToast(message: String, duration: Int = Toast.LENGTH_SHORT) {
+        val inflater = layoutInflater
+        val layout = inflater.inflate(R.layout.custom_toast, null)
+        
+        val textView = layout.findViewById<TextView>(R.id.toast_message)
+        textView.text = message
+        
+        Toast(applicationContext).apply {
+            setDuration(duration)
+            view = layout
+            show()
         }
     }
 }

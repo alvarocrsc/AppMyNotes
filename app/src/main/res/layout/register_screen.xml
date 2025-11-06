@@ -19,7 +19,7 @@
         <ImageView
             android:layout_width="24dp"
             android:layout_height="20dp"
-            android:src="@drawable/chevron_left_solid"
+            android:src="@drawable/back_arrow"
             android:tint="@color/white"
             app:layout_constraintTop_toTopOf="parent"
             app:layout_constraintBottom_toBottomOf="parent"
@@ -192,7 +192,7 @@
         android:id="@+id/register_button"
         android:layout_width="0dp"
         android:layout_height="55dp"
-        android:background="@drawable/glass_rounded_button_blue"
+        android:background="@drawable/glass_rounded_button_yellow"
         android:layout_marginTop="40dp"
         android:layout_marginStart="@dimen/screen_margin_horizontal"
         android:layout_marginEnd="@dimen/screen_margin_horizontal"

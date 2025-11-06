@@ -92,7 +92,7 @@ class NoteEditorActivity : ComponentActivity() {
                     updateDateDisplay(dateTextView, it.updatedAt.toDate())
                 }
             } catch (e: Exception) {
-                Toast.makeText(this@NoteEditorActivity, "Error loading note", Toast.LENGTH_SHORT).show()
+                showCustomToast("Error loading note")
             }
         }
     }
@@ -137,7 +137,7 @@ class NoteEditorActivity : ComponentActivity() {
         
         // Don't save empty notes
         if (title.isEmpty() && content.isEmpty()) {
-            Toast.makeText(this, "Note is empty", Toast.LENGTH_SHORT).show()
+            showCustomToast("Note is empty")
             return
         }
         
@@ -148,14 +148,14 @@ class NoteEditorActivity : ComponentActivity() {
                     // Create new note
                     val newNoteId = notesRepository.createNote(title, content)
                     currentNoteId = newNoteId
-                    Toast.makeText(this@NoteEditorActivity, "Note saved!", Toast.LENGTH_SHORT).show()
+                    showCustomToast("Note saved!")
                 } else {
                     // Update existing note
                     notesRepository.updateNote(currentNoteId!!, title, content)
-                    Toast.makeText(this@NoteEditorActivity, "Note updated!", Toast.LENGTH_SHORT).show()
+                    showCustomToast("Note updated!")
                 }
             } catch (e: Exception) {
-                Toast.makeText(this@NoteEditorActivity, "Error saving note: ${e.message}", Toast.LENGTH_SHORT).show()
+                showCustomToast("Error saving note: ${e.message}")
             }
         }
     }
@@ -235,6 +235,23 @@ class NoteEditorActivity : ComponentActivity() {
         dateTextView?.let {
             val dateFormat = SimpleDateFormat("d MMMM yyyy 'at' HH:mm", Locale.ENGLISH)
             it.text = dateFormat.format(date)
+        }
+    }
+    
+    /**
+     * Show a custom styled toast message
+     */
+    private fun showCustomToast(message: String, duration: Int = Toast.LENGTH_SHORT) {
+        val inflater = layoutInflater
+        val layout = inflater.inflate(R.layout.custom_toast, null)
+        
+        val textView = layout.findViewById<TextView>(R.id.toast_message)
+        textView.text = message
+        
+        Toast(applicationContext).apply {
+            setDuration(duration)
+            view = layout
+            show()
         }
     }
 }
