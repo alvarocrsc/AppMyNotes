@@ -12,7 +12,7 @@
         android:id="@+id/options_menu_container"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:minWidth="230dp"
+        android:minWidth="260dp"
         android:background="@drawable/options_menu_bg"
         android:paddingStart="40dp"
         android:paddingEnd="40dp"
@@ -77,7 +77,7 @@
         <!-- Delete/Trash Icon -->
         <ImageView
             android:id="@+id/delete_icon"
-            android:layout_width="24dp"
+            android:layout_width="26dp"
             android:layout_height="24dp"
             android:src="@drawable/icons8_basura"
             android:layout_marginLeft="50dp"
@@ -95,6 +95,7 @@
             android:textSize="10sp"
             android:fontFamily="@font/sfprotext_regular"
             android:layout_marginTop="3dp"
+            android:maxLines="1"
             app:layout_constraintStart_toStartOf="@id/delete_icon"
             app:layout_constraintEnd_toEndOf="@id/delete_icon"
             app:layout_constraintTop_toBottomOf="@id/delete_icon" />

@@ -26,7 +26,7 @@ class MainActivity : ComponentActivity() {
     private lateinit var notesAdapter: NotesAdapter
     private lateinit var recyclerView: RecyclerView
     private var overlayContainer: FrameLayout? = null
-    private var previewContentContainer: ConstraintLayout? = null
+    private var previewContentContainer: View? = null
     private var currentlyExpandedNote: Note? = null
     
     companion object {

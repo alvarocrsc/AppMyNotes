@@ -2,13 +2,15 @@
 <!-- Overlay that appears when long-pressing a note -->
 <FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
     android:id="@+id/overlay_container"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:background="#D9000000"
     android:clickable="true"
     android:focusable="true"
-    android:visibility="gone">
+    android:visibility="gone"
+    tools:visibility="visible">
 
     <androidx.constraintlayout.widget.ConstraintLayout
         android:id="@+id/preview_content_container"

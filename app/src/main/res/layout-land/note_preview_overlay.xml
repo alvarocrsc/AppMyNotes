@@ -2,34 +2,40 @@
 <!-- Overlay that appears when long-pressing a note (Landscape version) -->
 <FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
     android:id="@+id/overlay_container"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:background="#D9000000"
     android:clickable="true"
     android:focusable="true"
-    android:visibility="gone">
+    android:visibility="gone"
+    tools:visibility="visible">
 
-    <androidx.constraintlayout.widget.ConstraintLayout
+    <LinearLayout
         android:id="@+id/preview_content_container"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_gravity="center"
-        android:layout_marginStart="40dp"
-        android:layout_marginEnd="40dp">
+        android:orientation="horizontal">
 
-        <!-- Enlarged Note Preview (wider for landscape) -->
+        <!-- Options Card on the Left -->
+        <include
+            android:id="@+id/options_card"
+            layout="@layout/option_card_item"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content" />
+
+        <!-- Enlarged Note Preview on the Right -->
         <androidx.constraintlayout.widget.ConstraintLayout
             android:id="@+id/enlarged_note_preview"
-            android:layout_width="500dp"
+            android:layout_width="280dp"
             android:layout_height="320dp"
+            android:layout_marginStart="12dp"
             android:background="@drawable/note_preview_bg"
             android:padding="20dp"
             android:clickable="true"
-            android:focusable="true"
-            app:layout_constraintTop_toTopOf="parent"
-            app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintEnd_toEndOf="parent">
+            android:focusable="true">
 
             <TextView
                 android:id="@+id/preview_title"
@@ -65,17 +71,6 @@
 
         </androidx.constraintlayout.widget.ConstraintLayout>
 
-        <!-- Options Card Below Preview -->
-        <include
-            android:id="@+id/options_card"
-            layout="@layout/option_card_item"
-            android:layout_width="500dp"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="16dp"
-            app:layout_constraintTop_toBottomOf="@id/enlarged_note_preview"
-            app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintEnd_toEndOf="parent" />
-
-    </androidx.constraintlayout.widget.ConstraintLayout>
+    </LinearLayout>
 
 </FrameLayout>
