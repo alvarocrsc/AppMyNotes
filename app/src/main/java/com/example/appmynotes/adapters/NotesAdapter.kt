@@ -65,9 +65,10 @@ class NotesAdapter(
             onNoteClick(note)
         }
         
-        // Set long click listener to show options menu
+        // Set long click listener to trigger callback
         holder.itemView.setOnLongClickListener { view ->
-            showOptionsMenu(view, note)
+            Log.d(TAG, "Long press detected on note ${note.id}")
+            onNoteLongClick?.invoke(note, view)
             true
         }
     }

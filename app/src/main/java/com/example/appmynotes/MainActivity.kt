@@ -1,10 +1,17 @@
 package com.example.appmynotes
 
+import android.animation.AnimatorSet
+import android.animation.ObjectAnimator
 import android.content.Intent
 import android.os.Bundle
 import android.util.Log
+import android.view.View
+import android.view.animation.DecelerateInterpolator
+import android.widget.FrameLayout
+import android.widget.TextView
 import android.widget.Toast
 import androidx.activity.ComponentActivity
+import androidx.constraintlayout.widget.ConstraintLayout
 import androidx.lifecycle.lifecycleScope
 import androidx.recyclerview.widget.GridLayoutManager
 import androidx.recyclerview.widget.RecyclerView
@@ -18,6 +25,9 @@ class MainActivity : ComponentActivity() {
     private val notesRepository = NotesRepository()
     private lateinit var notesAdapter: NotesAdapter
     private lateinit var recyclerView: RecyclerView
+    private lateinit var overlayContainer: FrameLayout
+    private lateinit var previewContentContainer: ConstraintLayout
+    private var currentlyExpandedNote: Note? = null
     
     companion object {
         private const val TAG = "MainActivity"
@@ -31,6 +41,8 @@ class MainActivity : ComponentActivity() {
         
         // Set up RecyclerView
         recyclerView = findViewById(R.id.notes_recycler_view)
+        overlayContainer = findViewById(R.id.overlay_container)
+        previewContentContainer = findViewById(R.id.preview_content_container)
         
         if (recyclerView == null) {
             Log.e(TAG, "RecyclerView not found in layout!")
@@ -39,6 +51,11 @@ class MainActivity : ComponentActivity() {
         }
         
         setupRecyclerView()
+        
+        // Only setup overlay if views exist
+        if (overlayContainer != null && previewContentContainer != null) {
+            setupOverlay()
+        }
         
         // Load notes from Firebase
         loadNotes()
@@ -58,12 +75,16 @@ class MainActivity : ComponentActivity() {
     private fun setupRecyclerView() {
         Log.d(TAG, "setupRecyclerView: Initializing RecyclerView")
         
-        // Create adapter with click listener
+        // Create adapter with click listener and long-click listener
         notesAdapter = NotesAdapter(
             notes = emptyList(),
             onNoteClick = { note ->
                 Log.d(TAG, "Note clicked: ${note.id}")
                 openNoteEditor(note)
+            },
+            onNoteLongClick = { note, view ->
+                Log.d(TAG, "Note long-pressed: ${note.id}")
+                showEnlargedPreview(note, view)
             }
         )
         
@@ -126,10 +147,167 @@ class MainActivity : ComponentActivity() {
         overridePendingTransition(R.anim.slide_in_right, R.anim.slide_out_left)
     }
     
+    private fun setupOverlay() {
+        // Set up click listener to dismiss overlay when tapping background
+        overlayContainer.setOnClickListener {
+            hideEnlargedPreview()
+        }
+        
+        // Allow clicks on the enlarged preview to dismiss the overlay
+        findViewById<View>(R.id.enlarged_note_preview)?.setOnClickListener {
+            hideEnlargedPreview()
+        }
+        
+        // Prevent clicks on the options menu container (not the whole card) from dismissing
+        findViewById<View>(R.id.options_menu_container)?.setOnClickListener {
+            // Do nothing - prevent click from propagating to overlay
+        }
+        
+        // Set up option button click listeners
+        setupOptionButtons()
+    }
+    
+    private fun setupOptionButtons() {
+        findViewById<View>(R.id.upload_icon)?.setOnClickListener {
+            currentlyExpandedNote?.let { note ->
+                Log.d(TAG, "Share clicked for note ${note.id}")
+                shareNote(note)
+                hideEnlargedPreview()
+            }
+        }
+        
+        findViewById<View>(R.id.folder_icon)?.setOnClickListener {
+            Toast.makeText(this, "Move feature coming soon!", Toast.LENGTH_SHORT).show()
+        }
+        
+        findViewById<View>(R.id.delete_icon)?.setOnClickListener {
+            currentlyExpandedNote?.let { note ->
+                Log.d(TAG, "Delete clicked for note ${note.id}")
+                deleteNote(note)
+                hideEnlargedPreview()
+            }
+        }
+        
+        findViewById<View>(R.id.pin_icon)?.setOnClickListener {
+            Toast.makeText(this, "Pin feature coming soon!", Toast.LENGTH_SHORT).show()
+        }
+        
+        findViewById<View>(R.id.lock_icon)?.setOnClickListener {
+            Toast.makeText(this, "Lock feature coming soon!", Toast.LENGTH_SHORT).show()
+        }
+        
+        findViewById<View>(R.id.duplicate_icon)?.setOnClickListener {
+            Toast.makeText(this, "Duplicate feature coming soon!", Toast.LENGTH_SHORT).show()
+        }
+    }
+    
+    private fun showEnlargedPreview(note: Note, sourceView: View) {
+        
+        currentlyExpandedNote = note
+        
+        // Populate preview with note data
+        findViewById<TextView>(R.id.preview_title)?.text = note.title.ifEmpty { "Untitled" }
+        findViewById<TextView>(R.id.preview_content)?.text = note.content.ifEmpty { "No content" }
+        
+        // Get the source view's position on screen
+        val location = IntArray(2)
+        sourceView.getLocationOnScreen(location)
+        val sourceX = location[0].toFloat()
+        val sourceY = location[1].toFloat()
+        val sourceWidth = sourceView.width.toFloat()
+        val sourceHeight = sourceView.height.toFloat()
+        
+        // Calculate center of source view
+        val sourceCenterX = sourceX + sourceWidth / 2
+        val sourceCenterY = sourceY + sourceHeight / 2
+        
+        // Get screen dimensions
+        val displayMetrics = resources.displayMetrics
+        val screenWidth = displayMetrics.widthPixels.toFloat()
+        val screenHeight = displayMetrics.heightPixels.toFloat()
+        
+        // Set initial position and scale to match source view
+        previewContentContainer?.apply {
+            pivotX = screenWidth / 2
+            pivotY = screenHeight / 2
+            scaleX = sourceWidth / screenWidth * 0.5f
+            scaleY = sourceHeight / screenHeight * 0.5f
+            translationX = sourceCenterX - screenWidth / 2
+            translationY = sourceCenterY - screenHeight / 2
+            alpha = 0f
+        }
+        
+        // Show overlay
+        overlayContainer?.visibility = View.VISIBLE
+        overlayContainer?.alpha = 0f
+        
+        // Animate to center with scale up
+        val scaleX = ObjectAnimator.ofFloat(previewContentContainer, "scaleX", 1f)
+        val scaleY = ObjectAnimator.ofFloat(previewContentContainer, "scaleY", 1f)
+        val translateX = ObjectAnimator.ofFloat(previewContentContainer, "translationX", 0f)
+        val translateY = ObjectAnimator.ofFloat(previewContentContainer, "translationY", 0f)
+        val fadeInContent = ObjectAnimator.ofFloat(previewContentContainer, "alpha", 1f)
+        val fadeInOverlay = ObjectAnimator.ofFloat(overlayContainer, "alpha", 1f)
+        
+        AnimatorSet().apply {
+            playTogether(scaleX, scaleY, translateX, translateY, fadeInContent, fadeInOverlay)
+            duration = 300
+            interpolator = DecelerateInterpolator()
+            start()
+        }
+    }
+    
+    private fun hideEnlargedPreview() {
+        // Animate out
+        val fadeOut = ObjectAnimator.ofFloat(overlayContainer, "alpha", 0f)
+        fadeOut.duration = 200
+        fadeOut.addListener(object : android.animation.Animator.AnimatorListener {
+            override fun onAnimationStart(animation: android.animation.Animator) {}
+            override fun onAnimationEnd(animation: android.animation.Animator) {
+                overlayContainer.visibility = View.GONE
+                currentlyExpandedNote = null
+            }
+            override fun onAnimationCancel(animation: android.animation.Animator) {}
+            override fun onAnimationRepeat(animation: android.animation.Animator) {}
+        })
+        fadeOut.start()
+    }
+    
+    private fun deleteNote(note: Note) {
+        lifecycleScope.launch {
+            try {
+                notesRepository.deleteNote(note.id)
+                Log.d(TAG, "Note ${note.id} deleted successfully")
+                Toast.makeText(this@MainActivity, "Note deleted", Toast.LENGTH_SHORT).show()
+            } catch (e: Exception) {
+                Log.e(TAG, "Error deleting note", e)
+                Toast.makeText(this@MainActivity, "Failed to delete note", Toast.LENGTH_SHORT).show()
+            }
+        }
+    }
+    
+    private fun shareNote(note: Note) {
+        val shareIntent = Intent().apply {
+            action = Intent.ACTION_SEND
+            putExtra(Intent.EXTRA_TEXT, "${note.title}\n\n${note.content}")
+            type = "text/plain"
+        }
+        startActivity(Intent.createChooser(shareIntent, "Share note via"))
+    }
+    
     override fun onResume() {
         super.onResume()
         // Refresh notes when returning to this screen
         loadNotes()
+    }
+    
+    override fun onBackPressed() {
+        // If overlay is visible, hide it instead of going back
+        if (overlayContainer?.visibility == View.VISIBLE) {
+            hideEnlargedPreview()
+        } else {
+            super.onBackPressed()
+        }
     }
 }
 
