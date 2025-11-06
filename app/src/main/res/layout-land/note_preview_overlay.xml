@@ -29,11 +29,11 @@
         <!-- Enlarged Note Preview on the Right -->
         <androidx.constraintlayout.widget.ConstraintLayout
             android:id="@+id/enlarged_note_preview"
-            android:layout_width="280dp"
-            android:layout_height="320dp"
-            android:layout_marginStart="12dp"
+            android:layout_width="@dimen/overlay_preview_width"
+            android:layout_height="@dimen/overlay_preview_height"
+            android:layout_marginStart="@dimen/overlay_gap"
             android:background="@drawable/note_preview_bg"
-            android:padding="20dp"
+            android:padding="@dimen/overlay_preview_padding"
             android:clickable="true"
             android:focusable="true">
 
@@ -43,7 +43,7 @@
                 android:layout_height="wrap_content"
                 android:text="Note Title"
                 android:textColor="@color/white"
-                android:textSize="22sp"
+                android:textSize="@dimen/overlay_title_size"
                 android:textStyle="bold"
                 android:fontFamily="@font/sfprotext_bold"
                 android:maxLines="2"
@@ -59,7 +59,7 @@
                 android:layout_marginTop="14dp"
                 android:text="Note content preview goes here..."
                 android:textColor="#B3FFFFFF"
-                android:textSize="15sp"
+                android:textSize="@dimen/overlay_content_size"
                 android:fontFamily="@font/sfprotext_regular"
                 android:lineSpacingExtra="3dp"
                 android:maxLines="10"
