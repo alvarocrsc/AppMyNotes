@@ -121,7 +121,7 @@
         android:id="@+id/note_date"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:text="4 November 2025 at 14:34"
+        android:text=""
         android:textColor="#80FFFFFF"
         android:textSize="13sp"
         android:fontFamily="@font/sfprotext_regular"

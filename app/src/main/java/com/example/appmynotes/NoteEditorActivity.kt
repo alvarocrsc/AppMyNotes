@@ -5,6 +5,7 @@ import android.os.Bundle
 import android.view.View
 import android.view.inputmethod.InputMethodManager
 import android.widget.EditText
+import android.widget.TextView
 import android.widget.Toast
 import androidx.activity.ComponentActivity
 import androidx.constraintlayout.widget.ConstraintLayout
@@ -13,6 +14,9 @@ import com.example.appmynotes.data.NotesRepository
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
+import java.text.SimpleDateFormat
+import java.util.Date
+import java.util.Locale
 
 class NoteEditorActivity : ComponentActivity() {
     
@@ -30,11 +34,15 @@ class NoteEditorActivity : ComponentActivity() {
         val actionButtonsContainer = findViewById<ConstraintLayout>(R.id.action_buttons_container)
         val titleInput = findViewById<EditText>(R.id.note_title_input)
         val contentInput = findViewById<EditText>(R.id.note_content_input)
+        val dateTextView = findViewById<TextView>(R.id.note_date)
         
         // Check if we're editing an existing note
         currentNoteId = intent.getStringExtra("NOTE_ID")
         if (currentNoteId != null) {
-            loadNote(currentNoteId!!, titleInput, contentInput)
+            loadNote(currentNoteId!!, titleInput, contentInput, dateTextView)
+        } else {
+            // For new notes, show current date
+            updateDateDisplay(dateTextView, Date())
         }
         
         // Set up back button click listener
@@ -73,13 +81,15 @@ class NoteEditorActivity : ComponentActivity() {
     /**
      * Load an existing note from Firebase
      */
-    private fun loadNote(noteId: String, titleInput: EditText?, contentInput: EditText?) {
+    private fun loadNote(noteId: String, titleInput: EditText?, contentInput: EditText?, dateTextView: TextView?) {
         lifecycleScope.launch {
             try {
                 val note = notesRepository.getNoteById(noteId)
                 note?.let {
                     titleInput?.setText(it.title)
                     contentInput?.setText(it.content)
+                    // Display the last modification date
+                    updateDateDisplay(dateTextView, it.updatedAt.toDate())
                 }
             } catch (e: Exception) {
                 Toast.makeText(this@NoteEditorActivity, "Error loading note", Toast.LENGTH_SHORT).show()
@@ -216,5 +226,15 @@ class NoteEditorActivity : ComponentActivity() {
             findViewById(R.id.note_title_input),
             findViewById(R.id.note_content_input)
         )
+    }
+    
+    /**
+     * Format and display the date in the format: "4 November 2025 at 14:34"
+     */
+    private fun updateDateDisplay(dateTextView: TextView?, date: Date) {
+        dateTextView?.let {
+            val dateFormat = SimpleDateFormat("d MMMM yyyy 'at' HH:mm", Locale.ENGLISH)
+            it.text = dateFormat.format(date)
+        }
     }
 }
