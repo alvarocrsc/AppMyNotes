@@ -3,6 +3,7 @@ package com.example.appmynotes
 import android.animation.AnimatorSet
 import android.animation.ObjectAnimator
 import android.content.Intent
+import android.content.res.Configuration
 import android.os.Bundle
 import android.util.Log
 import android.view.View
@@ -18,10 +19,12 @@ import androidx.recyclerview.widget.RecyclerView
 import com.example.appmynotes.adapters.NotesAdapter
 import com.example.appmynotes.data.Note
 import com.example.appmynotes.data.NotesRepository
+import com.google.firebase.auth.FirebaseAuth
 import kotlinx.coroutines.launch
 
 class MainActivity : ComponentActivity() {
     
+    private lateinit var auth: FirebaseAuth
     private val notesRepository = NotesRepository()
     private lateinit var notesAdapter: NotesAdapter
     private lateinit var recyclerView: RecyclerView
@@ -35,9 +38,19 @@ class MainActivity : ComponentActivity() {
     
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        
+        // Initialize Firebase Auth
+        auth = FirebaseAuth.getInstance()
+        
+        // Check if user is logged in
+        if (auth.currentUser == null) {
+            navigateToLogin()
+            return
+        }
+        
         setContentView(R.layout.notes_main_screen)
         
-        Log.d(TAG, "onCreate: Setting up MainActivity")
+        Log.d(TAG, "onCreate: Setting up MainActivity for user: ${auth.currentUser?.email}")
         
         // Set up RecyclerView
         recyclerView = findViewById(R.id.notes_recycler_view)
@@ -70,6 +83,34 @@ class MainActivity : ComponentActivity() {
             // Apply slide animation from right to left
             overridePendingTransition(R.anim.slide_in_right, R.anim.slide_out_left)
         }
+        
+        // Set up menu button for logout
+        findViewById<androidx.constraintlayout.widget.ConstraintLayout>(R.id.menu_button)?.setOnClickListener {
+            showLogoutDialog()
+        }
+    }
+    
+    private fun showLogoutDialog() {
+        val builder = android.app.AlertDialog.Builder(this)
+        builder.setTitle("Logout")
+        builder.setMessage("Are you sure you want to logout?")
+        builder.setPositiveButton("Logout") { _, _ ->
+            logout()
+        }
+        builder.setNegativeButton("Cancel", null)
+        builder.show()
+    }
+    
+    private fun logout() {
+        auth.signOut()
+        navigateToLogin()
+    }
+    
+    private fun navigateToLogin() {
+        val intent = Intent(this, LoginActivity::class.java)
+        intent.flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK
+        startActivity(intent)
+        finish()
     }
     
     private fun setupRecyclerView() {
