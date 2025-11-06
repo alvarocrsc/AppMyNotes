@@ -109,8 +109,8 @@
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintEnd_toStartOf="@id/new_note"
         app:layout_constraintBottom_toBottomOf="parent"
-        android:layout_marginBottom="35dp"
-        android:layout_marginStart="20dp"
+        android:layout_marginBottom="50dp"
+        android:layout_marginStart="35dp"
         android:layout_marginEnd="10dp"
         android:paddingHorizontal="16dp">
 
@@ -156,19 +156,18 @@
         app:layout_constraintTop_toTopOf="@id/menu_bar"
         app:layout_constraintBottom_toBottomOf="@id/menu_bar"
         app:layout_constraintEnd_toEndOf="parent"
-        android:layout_marginEnd="20dp"
+        android:layout_marginEnd="35dp"
         >
+
         <ImageView
             android:id="@+id/new_note_icon"
-            android:layout_width="26dp"
-            android:layout_height="26dp"
-            android:src="@drawable/new_note"
-            app:layout_constraintTop_toTopOf="@id/new_note"
+            android:layout_width="22dp"
+            android:layout_height="22dp"
+            android:src="@drawable/edit"
             app:layout_constraintBottom_toBottomOf="@id/new_note"
-            app:layout_constraintStart_toStartOf="@id/new_note"
             app:layout_constraintEnd_toEndOf="parent"
-            >
-        </ImageView>
+            app:layout_constraintStart_toStartOf="@id/new_note"
+            app:layout_constraintTop_toTopOf="@id/new_note"></ImageView>
 
     </androidx.constraintlayout.widget.ConstraintLayout>
 

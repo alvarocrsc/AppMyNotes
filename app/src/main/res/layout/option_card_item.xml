@@ -112,8 +112,8 @@
 
         <ImageView
             android:id="@+id/pin_icon"
-            android:layout_width="20dp"
-            android:layout_height="20dp"
+            android:layout_width="24dp"
+            android:layout_height="24dp"
             android:src="@drawable/pin_02"
             android:layout_marginTop="15dp"
             app:layout_constraintStart_toStartOf="@id/horizontal_line"
@@ -125,7 +125,7 @@
             android:layout_height="wrap_content"
             android:text="Pin Note"
             android:textColor="@color/white"
-            android:textSize="14sp"
+            android:textSize="16sp"
             android:fontFamily="@font/sfprotext_regular"
             android:layout_marginLeft="15dp"
             app:layout_constraintStart_toEndOf="@id/pin_icon"
@@ -134,8 +134,8 @@
 
         <ImageView
             android:id="@+id/lock_icon"
-            android:layout_width="18dp"
-            android:layout_height="18dp"
+            android:layout_width="22dp"
+            android:layout_height="22dp"
             android:src="@drawable/lock"
             android:layout_marginTop="20dp"
             app:layout_constraintStart_toStartOf="@id/horizontal_line"
@@ -147,7 +147,7 @@
             android:layout_height="wrap_content"
             android:text="Lock Note"
             android:textColor="@color/white"
-            android:textSize="14sp"
+            android:textSize="16sp"
             android:fontFamily="@font/sfprotext_regular"
             android:layout_marginLeft="15dp"
             app:layout_constraintStart_toEndOf="@id/lock_icon"
@@ -156,8 +156,8 @@
 
         <ImageView
             android:id="@+id/duplicate_icon"
-            android:layout_width="18dp"
-            android:layout_height="18dp"
+            android:layout_width="22dp"
+            android:layout_height="22dp"
             android:src="@drawable/document_duplicate"
             android:layout_marginTop="20dp"
             app:layout_constraintStart_toStartOf="@id/horizontal_line"
@@ -169,7 +169,7 @@
             android:layout_height="wrap_content"
             android:text="Duplicate Note"
             android:textColor="@color/white"
-            android:textSize="14sp"
+            android:textSize="16sp"
             android:fontFamily="@font/sfprotext_regular"
             android:layout_marginLeft="15dp"
             app:layout_constraintStart_toEndOf="@id/duplicate_icon"

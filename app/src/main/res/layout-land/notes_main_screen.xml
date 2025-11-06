@@ -10,24 +10,23 @@
     android:orientation="vertical"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@color/black"
-    tools:ignore="MissingDefaultResource">
+    android:background="@color/black">
 
     <!-- Back Button - Top Left -->
     <androidx.constraintlayout.widget.ConstraintLayout
         android:id="@+id/back_button"
-        android:layout_width="45dp"
-        android:layout_height="45dp"
+        android:layout_width="40dp"
+        android:layout_height="40dp"
         android:background="@drawable/glass_circular_button"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toTopOf="parent"
-        android:layout_marginStart="20dp"
-        android:layout_marginTop="50dp">
+        android:layout_marginStart="45dp"
+        android:layout_marginTop="35dp">
 
         <ImageView
             android:id="@+id/back_icon"
-            android:layout_width="24dp"
-            android:layout_height="20dp"
+            android:layout_width="20dp"
+            android:layout_height="18dp"
             android:src="@drawable/chevron_left_solid"
             android:tint="@color/white"
             app:layout_constraintTop_toTopOf="parent"
@@ -37,29 +36,42 @@
 
     </androidx.constraintlayout.widget.ConstraintLayout>
 
+    <!-- Title - Centered -->
+    <TextView
+        android:id="@+id/title"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="Notes"
+        android:fontFamily="@font/sfprotext_bold"
+        android:textColor="@color/white"
+        android:textSize="22sp"
+        app:layout_constraintTop_toTopOf="@id/back_button"
+        app:layout_constraintBottom_toBottomOf="@id/back_button"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintEnd_toEndOf="parent" />
+
     <!-- Action Buttons Container - Top Right -->
     <androidx.constraintlayout.widget.ConstraintLayout
         android:id="@+id/action_buttons_container"
-        android:layout_width="45dp"
-        android:layout_height="45dp"
+        android:layout_width="40dp"
+        android:layout_height="40dp"
         android:background="@drawable/glass_circular_button"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintTop_toTopOf="@id/back_button"
-        android:layout_marginEnd="20dp">
-
+        android:layout_marginEnd="55dp">
 
         <!-- Menu Button -->
         <androidx.constraintlayout.widget.ConstraintLayout
             android:id="@+id/menu_button"
-            android:layout_width="45dp"
-            android:layout_height="45dp"
+            android:layout_width="40dp"
+            android:layout_height="40dp"
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintTop_toTopOf="parent">
 
             <ImageView
                 android:id="@+id/menu_icon"
-                android:layout_width="24dp"
-                android:layout_height="24dp"
+                android:layout_width="20dp"
+                android:layout_height="20dp"
                 android:src="@drawable/ellipsis_solid"
                 android:tint="@color/white"
                 app:layout_constraintTop_toTopOf="parent"
@@ -71,29 +83,15 @@
 
     </androidx.constraintlayout.widget.ConstraintLayout>
 
-    <TextView
-        android:id="@+id/title"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        app:layout_constraintTop_toBottomOf="@id/back_button"
-        app:layout_constraintStart_toStartOf="parent"
-        android:text="Notes"
-        android:fontFamily="@font/sfprotext_bold"
-        android:textColor="@color/white"
-        android:textSize="25sp"
-        android:layout_marginTop="20dp"
-        android:layout_marginStart="20dp">
-    </TextView>
-
     <!-- RecyclerView for Notes -->
     <androidx.recyclerview.widget.RecyclerView
         android:id="@+id/notes_recycler_view"
         android:layout_width="0dp"
         android:layout_height="0dp"
-        android:layout_marginTop="20dp"
-        android:paddingStart="12dp"
-        android:paddingEnd="12dp"
-        android:paddingBottom="100dp"
+        android:layout_marginTop="15dp"
+        android:paddingStart="50dp"
+        android:paddingEnd="50dp"
+        android:paddingBottom="80dp"
         android:clipToPadding="false"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintEnd_toEndOf="parent"
@@ -101,23 +99,24 @@
         app:layout_constraintBottom_toBottomOf="parent"
         tools:listitem="@layout/note_card_item" />
 
+    <!-- Search Bar - Bottom Left -->
     <androidx.constraintlayout.widget.ConstraintLayout
         android:id="@+id/menu_bar"
         android:layout_width="0dp"
-        android:layout_height="45dp"
+        android:layout_height="40dp"
         android:background="@drawable/glass_searchbar"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintEnd_toStartOf="@id/new_note"
         app:layout_constraintBottom_toBottomOf="parent"
-        android:layout_marginBottom="35dp"
-        android:layout_marginStart="20dp"
+        android:layout_marginBottom="20dp"
+        android:layout_marginStart="70dp"
         android:layout_marginEnd="10dp"
-        android:paddingHorizontal="16dp">
+        android:paddingHorizontal="14dp">
 
         <ImageView
             android:id="@+id/search_icon"
-            android:layout_width="22dp"
-            android:layout_height="22dp"
+            android:layout_width="18dp"
+            android:layout_height="18dp"
             android:src="@android:drawable/ic_menu_search"
             android:tint="@color/white"
             app:layout_constraintStart_toStartOf="parent"
@@ -128,12 +127,12 @@
             android:id="@+id/search_input"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
-            android:layout_marginStart="12dp"
+            android:layout_marginStart="10dp"
             android:background="@android:color/transparent"
             android:hint="Search"
             android:textColorHint="#80FFFFFF"
             android:textColor="@color/white"
-            android:textSize="16sp"
+            android:textSize="14sp"
             android:inputType="text"
             android:fontFamily="@font/sfprotext_light"
             android:focusable="true"
@@ -147,28 +146,27 @@
 
     </androidx.constraintlayout.widget.ConstraintLayout>
 
+    <!-- New Note Button - Bottom Right -->
     <androidx.constraintlayout.widget.ConstraintLayout
         android:id="@+id/new_note"
-        android:layout_width="45dp"
-        android:layout_height="45dp"
+        android:layout_width="40dp"
+        android:layout_height="40dp"
         android:background="@drawable/glass_circular_button"
         app:layout_constraintStart_toEndOf="@id/menu_bar"
         app:layout_constraintTop_toTopOf="@id/menu_bar"
         app:layout_constraintBottom_toBottomOf="@id/menu_bar"
         app:layout_constraintEnd_toEndOf="parent"
-        android:layout_marginEnd="20dp"
-        >
+        android:layout_marginEnd="70dp">
+
         <ImageView
             android:id="@+id/new_note_icon"
-            android:layout_width="26dp"
-            android:layout_height="26dp"
-            android:src="@drawable/new_note"
-            app:layout_constraintTop_toTopOf="@id/new_note"
-            app:layout_constraintBottom_toBottomOf="@id/new_note"
-            app:layout_constraintStart_toStartOf="@id/new_note"
+            android:layout_width="20dp"
+            android:layout_height="20dp"
+            android:src="@drawable/edit"
+            app:layout_constraintBottom_toBottomOf="parent"
             app:layout_constraintEnd_toEndOf="parent"
-            >
-        </ImageView>
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toTopOf="parent" />
 
     </androidx.constraintlayout.widget.ConstraintLayout>
 

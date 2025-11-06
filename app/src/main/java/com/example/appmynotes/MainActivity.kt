@@ -25,8 +25,8 @@ class MainActivity : ComponentActivity() {
     private val notesRepository = NotesRepository()
     private lateinit var notesAdapter: NotesAdapter
     private lateinit var recyclerView: RecyclerView
-    private lateinit var overlayContainer: FrameLayout
-    private lateinit var previewContentContainer: ConstraintLayout
+    private var overlayContainer: FrameLayout? = null
+    private var previewContentContainer: ConstraintLayout? = null
     private var currentlyExpandedNote: Note? = null
     
     companion object {
@@ -88,12 +88,19 @@ class MainActivity : ComponentActivity() {
             }
         )
         
-        // Set up GridLayoutManager for 2 columns (like iOS Notes)
-        val layoutManager = GridLayoutManager(this, 2)
+        // Determine number of columns based on orientation
+        val columnCount = if (resources.configuration.orientation == android.content.res.Configuration.ORIENTATION_LANDSCAPE) {
+            3 // 3 columns in landscape
+        } else {
+            2 // 2 columns in portrait
+        }
+        
+        // Set up GridLayoutManager
+        val layoutManager = GridLayoutManager(this, columnCount)
         recyclerView.layoutManager = layoutManager
         recyclerView.adapter = notesAdapter
         
-        Log.d(TAG, "setupRecyclerView: RecyclerView setup complete")
+        Log.d(TAG, "setupRecyclerView: RecyclerView setup complete with $columnCount columns")
     }
     
     private fun loadNotes() {
@@ -149,7 +156,7 @@ class MainActivity : ComponentActivity() {
     
     private fun setupOverlay() {
         // Set up click listener to dismiss overlay when tapping background
-        overlayContainer.setOnClickListener {
+        overlayContainer?.setOnClickListener {
             hideEnlargedPreview()
         }
         
@@ -242,35 +249,41 @@ class MainActivity : ComponentActivity() {
         overlayContainer?.alpha = 0f
         
         // Animate to center with scale up
-        val scaleX = ObjectAnimator.ofFloat(previewContentContainer, "scaleX", 1f)
-        val scaleY = ObjectAnimator.ofFloat(previewContentContainer, "scaleY", 1f)
-        val translateX = ObjectAnimator.ofFloat(previewContentContainer, "translationX", 0f)
-        val translateY = ObjectAnimator.ofFloat(previewContentContainer, "translationY", 0f)
-        val fadeInContent = ObjectAnimator.ofFloat(previewContentContainer, "alpha", 1f)
-        val fadeInOverlay = ObjectAnimator.ofFloat(overlayContainer, "alpha", 1f)
-        
-        AnimatorSet().apply {
-            playTogether(scaleX, scaleY, translateX, translateY, fadeInContent, fadeInOverlay)
-            duration = 300
-            interpolator = DecelerateInterpolator()
-            start()
+        previewContentContainer?.let { container ->
+            overlayContainer?.let { overlay ->
+                val scaleX = ObjectAnimator.ofFloat(container, "scaleX", 1f)
+                val scaleY = ObjectAnimator.ofFloat(container, "scaleY", 1f)
+                val translateX = ObjectAnimator.ofFloat(container, "translationX", 0f)
+                val translateY = ObjectAnimator.ofFloat(container, "translationY", 0f)
+                val fadeInContent = ObjectAnimator.ofFloat(container, "alpha", 1f)
+                val fadeInOverlay = ObjectAnimator.ofFloat(overlay, "alpha", 1f)
+                
+                AnimatorSet().apply {
+                    playTogether(scaleX, scaleY, translateX, translateY, fadeInContent, fadeInOverlay)
+                    duration = 300
+                    interpolator = DecelerateInterpolator()
+                    start()
+                }
+            }
         }
     }
     
     private fun hideEnlargedPreview() {
-        // Animate out
-        val fadeOut = ObjectAnimator.ofFloat(overlayContainer, "alpha", 0f)
-        fadeOut.duration = 200
-        fadeOut.addListener(object : android.animation.Animator.AnimatorListener {
-            override fun onAnimationStart(animation: android.animation.Animator) {}
-            override fun onAnimationEnd(animation: android.animation.Animator) {
-                overlayContainer.visibility = View.GONE
-                currentlyExpandedNote = null
-            }
-            override fun onAnimationCancel(animation: android.animation.Animator) {}
-            override fun onAnimationRepeat(animation: android.animation.Animator) {}
-        })
-        fadeOut.start()
+        overlayContainer?.let { container ->
+            // Animate out
+            val fadeOut = ObjectAnimator.ofFloat(container, "alpha", 0f)
+            fadeOut.duration = 200
+            fadeOut.addListener(object : android.animation.Animator.AnimatorListener {
+                override fun onAnimationStart(animation: android.animation.Animator) {}
+                override fun onAnimationEnd(animation: android.animation.Animator) {
+                    container.visibility = View.GONE
+                    currentlyExpandedNote = null
+                }
+                override fun onAnimationCancel(animation: android.animation.Animator) {}
+                override fun onAnimationRepeat(animation: android.animation.Animator) {}
+            })
+            fadeOut.start()
+        }
     }
     
     private fun deleteNote(note: Note) {
