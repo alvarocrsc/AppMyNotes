@@ -4,7 +4,7 @@
     <!-- Background with glass effect -->
     <item>
         <shape android:shape="oval">
-            <solid android:color="#26FFFFFF" />
+            <solid android:color="#43454545" />
         </shape>
     </item>
     

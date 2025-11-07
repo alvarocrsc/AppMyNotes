@@ -1,11 +1,9 @@
 package com.example.appmynotes.adapters
 
 import android.util.Log
-import android.view.Gravity
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
-import android.widget.PopupWindow
 import android.widget.TextView
 import androidx.recyclerview.widget.RecyclerView
 import com.example.appmynotes.R
@@ -26,6 +24,10 @@ class NotesAdapter(
     companion object {
         private const val TAG = "NotesAdapter"
     }
+    
+    // Store all notes for filtering
+    private var allNotes: List<Note> = emptyList()
+    private var filteredNotes: List<Note> = emptyList()
 
     /**
      * ViewHolder class - holds references to views in note_card_item.xml
@@ -57,7 +59,7 @@ class NotesAdapter(
         val displayContent = note.content.ifEmpty { "No additional text" }
         holder.previewContent.text = displayContent
         
-        // Format date nicely
+        // Format date
         holder.noteDate.text = formatDate(note.updatedAt.toDate())
         
         // Set click listener
@@ -65,7 +67,7 @@ class NotesAdapter(
             onNoteClick(note)
         }
         
-        // Set long click listener to trigger callback
+        // Set long click listener
         holder.itemView.setOnLongClickListener { view ->
             Log.d(TAG, "Long press detected on note ${note.id}")
             onNoteLongClick?.invoke(note, view)
@@ -83,8 +85,31 @@ class NotesAdapter(
      */
     fun updateNotes(newNotes: List<Note>) {
         Log.d(TAG, "updateNotes: Updating from ${notes.size} to ${newNotes.size} notes")
+        allNotes = newNotes
+        filteredNotes = newNotes
         notes = newNotes
         notifyDataSetChanged()
+    }
+    
+    /**
+     * Filter notes based on search query
+     * Searches in both title and content
+     */
+    fun filter(query: String) {
+        Log.d(TAG, "filter: Filtering notes with query: '$query'")
+        
+        filteredNotes = if (query.isEmpty()) {
+            allNotes
+        } else {
+            allNotes.filter { note ->
+                note.title.contains(query, ignoreCase = true) ||
+                note.content.contains(query, ignoreCase = true)
+            }
+        }
+        
+        notes = filteredNotes
+        notifyDataSetChanged()
+        Log.d(TAG, "filter: Filtered to ${filteredNotes.size} notes")
     }
 
     /**
@@ -114,64 +139,5 @@ class NotesAdapter(
                 dateFormat.format(date)
             }
         }
-    }
-    
-    /**
-     * Show options menu popup when note is long-pressed
-     */
-    private fun showOptionsMenu(anchorView: View, note: Note) {
-        Log.d(TAG, "showOptionsMenu: Showing options for note ${note.id}")
-        
-        // Inflate the popup layout
-        val inflater = LayoutInflater.from(anchorView.context)
-        val popupView = inflater.inflate(R.layout.option_card_item, null)
-        
-        // Create the PopupWindow
-        val popupWindow = PopupWindow(
-            popupView,
-            ViewGroup.LayoutParams.WRAP_CONTENT,
-            ViewGroup.LayoutParams.WRAP_CONTENT,
-            true // Make it focusable so it can be dismissed
-        )
-        
-        // Set up click listeners for each option
-        popupView.findViewById<View>(R.id.upload_icon)?.setOnClickListener {
-            Log.d(TAG, "Share clicked for note ${note.id}")
-            // TODO: Implement share functionality
-            popupWindow.dismiss()
-        }
-        
-        popupView.findViewById<View>(R.id.folder_icon)?.setOnClickListener {
-            Log.d(TAG, "Move clicked for note ${note.id}")
-            // TODO: Implement move functionality
-            popupWindow.dismiss()
-        }
-        
-        popupView.findViewById<View>(R.id.delete_icon)?.setOnClickListener {
-            Log.d(TAG, "Delete clicked for note ${note.id}")
-            // TODO: Implement delete functionality
-            popupWindow.dismiss()
-        }
-        
-        popupView.findViewById<View>(R.id.pin_icon)?.setOnClickListener {
-            Log.d(TAG, "Pin clicked for note ${note.id}")
-            // TODO: Implement pin functionality
-            popupWindow.dismiss()
-        }
-        
-        popupView.findViewById<View>(R.id.lock_icon)?.setOnClickListener {
-            Log.d(TAG, "Lock clicked for note ${note.id}")
-            // TODO: Implement lock functionality
-            popupWindow.dismiss()
-        }
-        
-        popupView.findViewById<View>(R.id.duplicate_icon)?.setOnClickListener {
-            Log.d(TAG, "Duplicate clicked for note ${note.id}")
-            // TODO: Implement duplicate functionality
-            popupWindow.dismiss()
-        }
-        
-        // Show the popup below the note card
-        popupWindow.showAsDropDown(anchorView, 0, 10, Gravity.CENTER)
     }
 }

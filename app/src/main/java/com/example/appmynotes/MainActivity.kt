@@ -4,10 +4,13 @@ import android.animation.AnimatorSet
 import android.animation.ObjectAnimator
 import android.content.Intent
 import android.os.Bundle
+import android.text.Editable
+import android.text.TextWatcher
 import android.util.Log
 import android.view.Gravity
 import android.view.View
 import android.view.animation.DecelerateInterpolator
+import android.widget.EditText
 import android.widget.FrameLayout
 import android.widget.TextView
 import android.widget.Toast
@@ -32,6 +35,7 @@ class MainActivity : ComponentActivity() {
     private var overlayContainer: FrameLayout? = null
     private var previewContentContainer: View? = null
     private var currentlyExpandedNote: Note? = null
+    private var searchInput: EditText? = null
     
     companion object {
         private const val TAG = "MainActivity"
@@ -69,6 +73,9 @@ class MainActivity : ComponentActivity() {
         
         // Setup click listeners
         setupClickListeners()
+        
+        // Setup search functionality
+        setupSearchListener()
     }
     
     override fun onResume() {
@@ -91,6 +98,7 @@ class MainActivity : ComponentActivity() {
         recyclerView = findViewById(R.id.notes_recycler_view)
         overlayContainer = findViewById(R.id.overlay_container)
         previewContentContainer = findViewById(R.id.preview_content_container)
+        searchInput = findViewById(R.id.search_input)
         
         if (recyclerView == null) {
             Log.e(TAG, "RecyclerView not found in layout!")
@@ -115,6 +123,25 @@ class MainActivity : ComponentActivity() {
         findViewById<ConstraintLayout>(R.id.menu_button)?.setOnClickListener {
             showLogoutDialog()
         }
+    }
+    
+    private fun setupSearchListener() {
+        searchInput?.addTextChangedListener(object : TextWatcher {
+            override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) {
+                // Not needed
+            }
+
+            override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) {
+                // Filter notes as user types
+                val query = s?.toString() ?: ""
+                Log.d(TAG, "Search query: '$query'")
+                notesAdapter.filter(query)
+            }
+
+            override fun afterTextChanged(s: Editable?) {
+                // Not needed
+            }
+        })
     }
     
     // ========== RecyclerView Setup ==========

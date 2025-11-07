@@ -45,7 +45,7 @@
         android:clickable="false"
         android:focusable="false" />
 
-    <!-- Fixed Buttons at Top - Outside scrolling area -->
+    <!-- Fixed Buttons at Top -->
     <androidx.constraintlayout.widget.ConstraintLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
@@ -53,7 +53,7 @@
         android:clickable="false"
         android:focusable="false">
 
-        <!-- Logout Button - Top Left (always fixed) -->
+        <!-- Logout Button -->
         <androidx.constraintlayout.widget.ConstraintLayout
             android:id="@+id/back_button"
             android:layout_width="@dimen/circular_button_size"
@@ -75,7 +75,7 @@
 
         </androidx.constraintlayout.widget.ConstraintLayout>
 
-        <!-- Menu Button - Top Right (always fixed) -->
+        <!-- Menu Button -->
         <androidx.constraintlayout.widget.ConstraintLayout
             android:id="@+id/action_buttons_container"
             android:layout_width="@dimen/circular_button_size"

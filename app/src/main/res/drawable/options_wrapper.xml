@@ -4,7 +4,7 @@
     android:shape="rectangle"
     tools:ignore="MissingDefaultResource">
 
-    <solid android:color="#1A1A1A" />
+    <solid android:color="#43454545" />
 
     <corners android:radius="35dp" />
 
