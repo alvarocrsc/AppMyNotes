@@ -9,7 +9,7 @@
     <!-- Margins and padding -->
     <dimen name="screen_margin_horizontal">20dp</dimen>
     <dimen name="screen_margin_top">50dp</dimen>
-    <dimen name="screen_margin_bottom">50dp</dimen>
+    <dimen name="screen_margin_bottom">60dp</dimen>
     <dimen name="element_spacing">20dp</dimen>
     <dimen name="search_bar_margin_horizontal">35dp</dimen>
     

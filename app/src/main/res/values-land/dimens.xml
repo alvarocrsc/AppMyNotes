@@ -8,8 +8,8 @@
     
     <!-- Margins and padding -->
     <dimen name="screen_margin_horizontal">20dp</dimen>
-    <dimen name="screen_margin_top">20dp</dimen>
-    <dimen name="screen_margin_bottom">20dp</dimen>
+    <dimen name="screen_margin_top">40dp</dimen>
+    <dimen name="screen_margin_bottom">30dp</dimen>
     <dimen name="element_spacing">15dp</dimen>
     <dimen name="search_bar_margin_horizontal">20dp</dimen>
     

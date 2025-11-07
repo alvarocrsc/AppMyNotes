@@ -58,6 +58,9 @@ dependencies {
     // RecyclerView for displaying lists
     implementation("androidx.recyclerview:recyclerview:1.3.2")
     
+    // Material Components for CoordinatorLayout and AppBarLayout
+    implementation("com.google.android.material:material:1.11.0")
+    
     // Firebase dependencies
     implementation(platform("com.google.firebase:firebase-bom:32.7.0"))
     implementation("com.google.firebase:firebase-firestore-ktx")

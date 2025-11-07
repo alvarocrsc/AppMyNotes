@@ -4,6 +4,7 @@ import android.content.Intent
 import android.os.Bundle
 import android.util.Log
 import android.util.Patterns
+import android.view.Gravity
 import android.view.View
 import android.widget.EditText
 import android.widget.ProgressBar
@@ -156,6 +157,7 @@ class LoginActivity : ComponentActivity() {
         
         Toast(applicationContext).apply {
             setDuration(duration)
+            setGravity(Gravity.BOTTOM or Gravity.CENTER_HORIZONTAL, 0, 150)
             view = layout
             show()
         }

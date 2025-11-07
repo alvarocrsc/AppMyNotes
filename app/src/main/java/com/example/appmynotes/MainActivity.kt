@@ -5,6 +5,7 @@ import android.animation.ObjectAnimator
 import android.content.Intent
 import android.os.Bundle
 import android.util.Log
+import android.view.Gravity
 import android.view.View
 import android.view.animation.DecelerateInterpolator
 import android.widget.FrameLayout
@@ -142,7 +143,48 @@ class MainActivity : ComponentActivity() {
         recyclerView.layoutManager = GridLayoutManager(this, columnCount)
         recyclerView.adapter = notesAdapter
         
+        // Setup scroll listener for title animation
+        setupTitleAnimation()
+        
         Log.d(TAG, "RecyclerView setup complete with $columnCount columns")
+    }
+    
+    private fun setupTitleAnimation() {
+        val animatedTitle = findViewById<TextView>(R.id.animated_title) ?: return
+        val collapsedY = -85f // Collapsed position - moved higher
+        val expandedY = 90f // Starting position (updated)
+        val maxScroll = 60f // Distance to scroll before fully collapsed
+        
+        recyclerView.addOnScrollListener(object : RecyclerView.OnScrollListener() {
+            override fun onScrolled(recyclerView: RecyclerView, dx: Int, dy: Int) {
+                super.onScrolled(recyclerView, dx, dy)
+                
+                val scrollY = recyclerView.computeVerticalScrollOffset().toFloat()
+                val progress = (scrollY / maxScroll).coerceIn(0f, 1f)
+                
+                // Animate Y position
+                val currentY = expandedY - (progress * (expandedY - collapsedY))
+                animatedTitle.translationY = currentY
+                
+                // Animate text size (32sp to 18sp)
+                val textSize = 32f - (progress * 16f)
+                animatedTitle.textSize = textSize
+                
+                // Animate X position (left to center)
+                if (progress > 0.5f) {
+                    // Measure the text width at current size
+                    animatedTitle.measure(0, 0)
+                    val screenWidth = recyclerView.width.toFloat()
+                    val textWidth = animatedTitle.measuredWidth.toFloat()
+                    val startMargin = 20f // screen_margin_horizontal in dp (converted to pixels would be resources.displayMetrics.density * 20)
+                    val centerX = (screenWidth / 2f) - (textWidth / 2f) - startMargin - 30f // Shifted 30 pixels to the left
+                    val xProgress = ((progress - 0.5f) / 0.5f).coerceIn(0f, 1f)
+                    animatedTitle.translationX = xProgress * centerX
+                } else {
+                    animatedTitle.translationX = 0f
+                }
+            }
+        })
     }
     
     // ========== Firebase Data Operations ==========
@@ -394,6 +436,7 @@ class MainActivity : ComponentActivity() {
         
         Toast(applicationContext).apply {
             setDuration(duration)
+            setGravity(Gravity.BOTTOM or Gravity.CENTER_HORIZONTAL, 0, 150)
             view = layout
             show()
         }

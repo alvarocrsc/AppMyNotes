@@ -1,7 +1,9 @@
 package com.example.appmynotes
 
 import android.content.Context
+import android.content.Intent
 import android.os.Bundle
+import android.view.Gravity
 import android.view.View
 import android.view.inputmethod.InputMethodManager
 import android.widget.EditText
@@ -51,6 +53,16 @@ class NoteEditorActivity : ComponentActivity() {
             finish()
             // Apply reverse animation when going back
             overridePendingTransition(R.anim.slide_in_left, R.anim.slide_out_right)
+        }
+        
+        // Set up share button click listener
+        findViewById<ConstraintLayout>(R.id.share_button)?.setOnClickListener {
+            shareNote(titleInput, contentInput)
+        }
+        
+        // Set up menu button click listener (delete note)
+        findViewById<ConstraintLayout>(R.id.menu_button)?.setOnClickListener {
+            deleteNote()
         }
         
         // Show okay button when title input gains focus
@@ -239,6 +251,69 @@ class NoteEditorActivity : ComponentActivity() {
     }
     
     /**
+     * Share the note content using Android's share intent
+     */
+    private fun shareNote(titleInput: EditText?, contentInput: EditText?) {
+        val title = titleInput?.text?.toString()?.trim() ?: ""
+        val content = contentInput?.text?.toString()?.trim() ?: ""
+        
+        // Check if there's content to share
+        if (title.isEmpty() && content.isEmpty()) {
+            showCustomToast("Note is empty. Nothing to share!")
+            return
+        }
+        
+        // Create the share text
+        val shareText = buildString {
+            if (title.isNotEmpty()) {
+                append(title)
+                if (content.isNotEmpty()) {
+                    append("\n\n")
+                }
+            }
+            if (content.isNotEmpty()) {
+                append(content)
+            }
+        }
+        
+        // Create share intent
+        val shareIntent = Intent().apply {
+            action = Intent.ACTION_SEND
+            type = "text/plain"
+            putExtra(Intent.EXTRA_TEXT, shareText)
+            if (title.isNotEmpty()) {
+                putExtra(Intent.EXTRA_SUBJECT, title)
+            }
+        }
+        
+        // Show share chooser
+        startActivity(Intent.createChooser(shareIntent, "Share note via"))
+    }
+    
+    /**
+     * Delete the current note
+     */
+    private fun deleteNote() {
+        // Check if we're editing an existing note
+        if (currentNoteId == null) {
+            showCustomToast("No note to delete")
+            return
+        }
+        
+        lifecycleScope.launch {
+            try {
+                notesRepository.deleteNote(currentNoteId!!)
+                showCustomToast("Note deleted")
+                // Close the activity and return to main screen
+                finish()
+                overridePendingTransition(R.anim.slide_in_left, R.anim.slide_out_right)
+            } catch (e: Exception) {
+                showCustomToast("Failed to delete note")
+            }
+        }
+    }
+    
+    /**
      * Show a custom styled toast message
      */
     private fun showCustomToast(message: String, duration: Int = Toast.LENGTH_SHORT) {
@@ -250,6 +325,7 @@ class NoteEditorActivity : ComponentActivity() {
         
         Toast(applicationContext).apply {
             setDuration(duration)
+            setGravity(Gravity.BOTTOM or Gravity.CENTER_HORIZONTAL, 0, 150)
             view = layout
             show()
         }
